@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>Ultimate Snake Garden Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="menu-screen" class="screen">
+            <h1 class="title">SNAKE<span>GARDEN</span></h1>
+            
+            <div class="high-score-display">
+                <span class="icon">🏆</span> Best Score: <span id="menu-high-score">0</span>
+            </div>
+            
+            <div class="selection-container">
+                <h3>Select Arena</h3>
+                <div class="selectors flex-row" id="map-select-zone">
+                    <button class="select-btn active" data-map="CLASSIC">Classic</button>
+                    <button class="select-btn" data-map="OASIS">Oasis</button>
+                    <button class="select-btn" data-map="NEON">Neon</button>
+                </div>
+
+                <h3>Select Snake Species</h3>
+                <div class="selectors grid-2x2" id="skin-select-zone">
+                    <button class="select-btn active" data-skin="BLUE">Cobalt Blue</button>
+                    <button class="select-btn" data-skin="RED">Crimson Viper</button>
+                    <button class="select-btn" data-skin="GOLD">Midas Gold</button>
+                    <button class="select-btn" data-skin="ALBINO">Albino Adder</button>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="action-btn">START SIMULATION</button>
+        </div>
+
+        <div id="game-screen" class="screen hidden">
+            <div id="hud-bar">
+                <div class="hud-item">
+                    <div class="hud-apple-icon"></div>
+                    <span id="score-val">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="icon">🏆</span>
+                    <span id="high-score-val">0</span>
+                </div>
+                <div class="hud-controls">
+                    <button id="pause-btn" class="hud-btn">⏸</button>
+                </div>
+            </div>
+
+            <div id="canvas-wrapper">
+                <div id="canvas-container">
+                    <canvas id="gameCanvas"></canvas>
+                </div>
+            </div>
+
+            <div id="mobile-swipe-indicator">Swipe anywhere to steer</div>
+        </div>
+
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="overlay-box">
+                <h2>Simulation Paused</h2>
+                <button id="resume-btn" class="action-btn">Resume</button>
+                <button id="quit-btn" class="action-btn secondary-btn">Quit to Menu</button>
+            </div>
+        </div>
+
+        <div id="gameover-overlay" class="overlay hidden">
+            <div class="overlay-box">
+                <h2>Game Over</h2>
+                <p>You harvested <span id="final-score" class="highlight">0</span> apples!</p>
+                <button id="restart-btn" class="action-btn">Play Again</button>
+                <button id="menu-btn" class="action-btn secondary-btn">Main Menu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
