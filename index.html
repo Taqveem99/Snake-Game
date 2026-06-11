@@ -3,12 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
-    <title>Ultimate Snake Garden Pro</title>
+    <title>Snake Garden Pro Edition</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="">
 </head>
 <body>
+
+    <div id="premium-preloader">
+        <div class="loader-center-box">
+            <div class="slithering-snake-loader">
+                <span class="dot d1"></span>
+                <span class="dot d2"></span>
+                <span class="dot d3"></span>
+                <span class="dot d4"></span>
+                <span class="dot head-dot"></span>
+            </div>
+            <h2 class="loader-text">NURTURING THE GARDEN<span>LOADING SIMULATION Matrix</span></h2>
+        </div>
+    </div>
 
     <div id="app-container">
         
@@ -24,7 +38,7 @@
                 <div class="selectors flex-row" id="map-select-zone">
                     <button class="select-btn active" data-map="CLASSIC">Classic</button>
                     <button class="select-btn" data-map="OASIS">Oasis</button>
-                    <button class="select-btn" data-map="NEON">Neon</button>
+                    <button class="select-btn" data-map="NEON">Neon Zone</button>
                 </div>
 
                 <h3>Select Snake Species</h3>
@@ -41,16 +55,21 @@
 
         <div id="game-screen" class="screen hidden">
             <div id="hud-bar">
-                <div class="hud-item">
-                    <div class="hud-apple-icon"></div>
-                    <span id="score-val">0</span>
+                <div class="hud-left-group">
+                    <button id="hud-back-btn" class="hud-icon-btn" title="Back to Main Menu">🏠</button>
+                    <div class="hud-item">
+                        <div class="hud-apple-icon"></div>
+                        <span id="score-val">0</span>
+                    </div>
                 </div>
+                
                 <div class="hud-item">
                     <span class="icon">🏆</span>
                     <span id="high-score-val">0</span>
                 </div>
+                
                 <div class="hud-controls">
-                    <button id="pause-btn" class="hud-btn">⏸</button>
+                    <button id="pause-btn" class="hud-icon-btn">⏸</button>
                 </div>
             </div>
 
@@ -65,18 +84,18 @@
 
         <div id="pause-overlay" class="overlay hidden">
             <div class="overlay-box">
-                <h2>Simulation Paused</h2>
+                <h2>Game Paused</h2>
                 <button id="resume-btn" class="action-btn">Resume</button>
-                <button id="quit-btn" class="action-btn secondary-btn">Quit to Menu</button>
+                <button id="quit-btn" class="action-btn secondary-btn">Exit to Menu</button>
             </div>
         </div>
 
         <div id="gameover-overlay" class="overlay hidden">
             <div class="overlay-box">
                 <h2>Game Over</h2>
-                <p>You harvested <span id="final-score" class="highlight">0</span> apples!</p>
+                <p>You collected <span id="final-score" class="highlight">0</span> apples!</p>
                 <button id="restart-btn" class="action-btn">Play Again</button>
-                <button id="menu-btn" class="action-btn secondary-btn">Main Menu</button>
+                <button id="menu-btn" class="action-btn secondary-btn">🏠 Return Home</button>
             </div>
         </div>
 

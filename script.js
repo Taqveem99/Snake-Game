@@ -1,6 +1,6 @@
 /**
- * ULTIMATE SNAKE SIMULATION ENGINE
- * Isolated Logic Matrix, GSAP Positional Smooth Interpolation, Native Audio Synthesis
+ * ULTIMATE SNAKE SIMULATION ENGINE V3.2 PREMIUM
+ * Preloader Control, Dynamic Favicon Generator, Isolated Logic Matrix & Audio Loops
  */
 
 const MAP_THEMES = {
@@ -17,44 +17,77 @@ const SKIN_THEMES = {
 };
 
 const CONFIG = {
-    gridDimensions: 15,    // Standardized 15x15 balanced tile grid matrix
-    initialSpeed: 180,     // Initial ticks speed millisecond spacing
-    speedMaxLimit: 75,     // Hard limit speed multiplier boundary
-    speedStep: 7           // Acceleration curve step per score point drop
+    gridDimensions: 15,    
+    initialSpeed: 180,     
+    speedMaxLimit: 72,     
+    speedStep: 7           
 };
 
-class AudioSynthEngine {
-    constructor() { this.ctx = null; }
-    init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+// --- AUDIO FREQUENCY SYNTHESIZER ---
+class AdvancedSynthAudio {
+    constructor() {
+        this.ctx = null;
+        this.musicInterval = null;
+        this.musicStep = 0;
+        this.motiveMelody = [110, 130, 146, 165, 110, 130, 196, 165]; 
+    }
+    
+    init() { 
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); 
+    }
+    
+    startMusicLoop(speedMs) {
+        this.init(); if (!this.ctx) return;
+        this.stopMusicLoop();
+        this.musicInterval = setInterval(() => {
+            if (this.ctx.state === 'suspended') return;
+            this.playMusicNote(this.motiveMelody[this.musicStep % this.motiveMelody.length]);
+            this.musicStep++;
+        }, speedMs * 1.5);
+    }
+
+    stopMusicLoop() {
+        if (this.musicInterval) clearInterval(this.musicInterval);
+    }
+
+    playMusicNote(freq) {
+        let osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.18);
+    }
     
     playEat() {
         this.init(); if (!this.ctx) return;
         let osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(587.33, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(987.77, this.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
         osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.1);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.12);
     }
 
     playCrash() {
         this.init(); if (!this.ctx) return;
         let osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(150, this.ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(40, this.ctx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+        osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(30, this.ctx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
         osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.35);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.4);
     }
 
     playUiClick() {
         this.init(); if (!this.ctx) return;
         let osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(280, this.ctx.currentTime);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(349.23, this.ctx.currentTime);
         gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
         osc.connect(gain); gain.connect(this.ctx.destination);
@@ -66,22 +99,49 @@ class UltimateSnakeGame {
     constructor() {
         this.canvas = document.getElementById('gameCanvas');
         this.ctx = this.canvas.getContext('2d');
-        this.audio = new AudioSynthEngine();
+        this.audio = new AdvancedSynthAudio();
         
         this.activeMap = 'CLASSIC';
         this.activeSkin = 'BLUE';
-        this.highScore = parseInt(localStorage.getItem('ULT_SNAKE_HIGHSCORE')) || 0;
+        this.highScore = parseInt(localStorage.getItem('V3_SNAKE_HIGHSCORE')) || 0;
         
         this.isPaused = false;
         this.isRunning = false;
         this.logicTimer = null;
-
-        // Visual trailing position tracker array separate from physics grid loops
         this.visualSegments = [];
 
+        this.generatePremiumFavicon();
         this.initDOM();
         this.initControls();
-        this.runMenuOpenAnimations();
+        this.handlePreloaderShutdown();
+    }
+
+    // Natively draws a beautiful high-res Apple favicon directly into browser tabs
+    generatePremiumFavicon() {
+        const favCanvas = document.createElement('canvas');
+        favCanvas.width = 32; favCanvas.height = 32;
+        const fCtx = favCanvas.getContext('2d');
+
+        // Draw glossy red apple base
+        fCtx.beginPath(); fCtx.fillStyle = '#e53935';
+        fCtx.arc(16, 18, 11, 0, Math.PI * 2); fCtx.fill();
+        // Leaf stem accent
+        fCtx.beginPath(); fCtx.fillStyle = '#7cb342';
+        fCtx.ellipse(18, 6, 3, 5, Math.PI / 4, 0, Math.PI * 2); fCtx.fill();
+
+        document.getElementById('dynamic-favicon').href = favCanvas.toDataURL('image/png');
+    }
+
+    handlePreloaderShutdown() {
+        // Deliberately allow a brief delay for setup to look premium and deliberate
+        setTimeout(() => {
+            const preloader = document.getElementById('premium-preloader');
+            preloader.style.opacity = '0';
+            setTimeout(() => {
+                preloader.style.display = 'none';
+                this.runMenuOpenAnimations();
+            }, 500);
+        }, 1800);
     }
 
     initDOM() {
@@ -91,6 +151,7 @@ class UltimateSnakeGame {
         document.getElementById('quit-btn').addEventListener('click', () => this.exitToMenu());
         document.getElementById('restart-btn').addEventListener('click', () => this.startGame());
         document.getElementById('menu-btn').addEventListener('click', () => this.exitToMenu());
+        document.getElementById('hud-back-btn').addEventListener('click', () => this.exitToMenu());
 
         this.bindSelectorToggles('map-select-zone', (val) => this.activeMap = val);
         this.bindSelectorToggles('skin-select-zone', (val) => this.activeSkin = val);
@@ -105,14 +166,13 @@ class UltimateSnakeGame {
             zone.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             callback(btn.dataset.map || btn.dataset.skin);
+            document.getElementById('app-container').style.backgroundColor = MAP_THEMES[this.activeMap].appBg;
         });
     }
 
     runMenuOpenAnimations() {
         document.getElementById('menu-high-score').innerText = this.highScore;
         document.getElementById('high-score-val').innerText = this.highScore;
-        
-        // Dynamic application base coloring updates based on choices layout frames
         document.getElementById('app-container').style.backgroundColor = MAP_THEMES[this.activeMap].appBg;
 
         gsap.fromTo('#menu-screen .title', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.4)' });
@@ -121,7 +181,6 @@ class UltimateSnakeGame {
     }
 
     initControls() {
-        // Desktop Keyboard Inputs
         window.addEventListener('keydown', (e) => {
             if (document.getElementById('game-screen').classList.contains('hidden') || this.isPaused) return;
             let targetDir = null;
@@ -135,7 +194,6 @@ class UltimateSnakeGame {
             if (targetDir) this.queueDirectionChange(targetDir);
         });
 
-        // Precision Mobile Swipe Handler 
         let startX = 0, startY = 0;
         window.addEventListener('touchstart', (e) => {
             startX = e.touches[0].clientX; startY = e.touches[0].clientY;
@@ -143,8 +201,7 @@ class UltimateSnakeGame {
 
         window.addEventListener('touchmove', (e) => {
             if (this.isPaused || !startX || !startY) return;
-            let diffX = e.touches[0].clientX - startX;
-            let diffY = e.touches[0].clientY - startY;
+            let diffX = e.touches[0].clientX - startX; let diffY = e.touches[0].clientY - startY;
             let targetDir = null;
 
             if (Math.abs(diffX) > Math.abs(diffY)) {
@@ -163,38 +220,32 @@ class UltimateSnakeGame {
     }
 
     queueDirectionChange(targetDir) {
-        // Strict system rule: cannot perform instantaneous 180-degree self-reversed vectors turns
         if (targetDir.x !== -this.currentDirection.x || targetDir.y !== -this.currentDirection.y) {
             this.nextDirection = targetDir;
         }
     }
 
-    resizeViewport() {
-        const container = document.getElementById('canvas-container');
+    calibrateCanvasViewport() {
         const wrapper = document.getElementById('canvas-wrapper');
-        
-        // Calculate maximum safe pixel layout box size
-        let maximumSize = Math.min(wrapper.clientWidth, wrapper.clientHeight);
-        
-        // Force explicit floor pixel rendering caps to prevent grid subpixel blurry lines artifacts
-        maximumSize = Math.floor(maximumSize);
+        let optimalSquare = Math.floor(Math.min(wrapper.clientWidth, wrapper.clientHeight));
+        if (optimalSquare < 200) optimalSquare = 280;
 
-        this.canvas.width = maximumSize;
-        this.canvas.height = maximumSize;
-        this.tileSize = maximumSize / CONFIG.gridDimensions;
+        this.canvas.width = optimalSquare;
+        this.canvas.height = optimalSquare;
+        this.tileSize = optimalSquare / CONFIG.gridDimensions;
     }
 
     startGame() {
         this.audio.playUiClick();
-        
         document.getElementById('gameover-overlay').classList.add('hidden');
         document.getElementById('pause-overlay').classList.add('hidden');
 
-        gsap.to('#menu-screen', { opacity: 0, duration: 0.25, onComplete: () => {
+        gsap.to('#menu-screen', { opacity: 0, duration: 0.2, onComplete: () => {
             document.getElementById('menu-screen').classList.add('hidden');
             const gameScreen = document.getElementById('game-screen');
             gameScreen.classList.remove('hidden');
-            gsap.fromTo(gameScreen, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+            this.calibrateCanvasViewport();
+            gsap.fromTo(gameScreen, { opacity: 0 }, { opacity: 1, duration: 0.25 });
         }});
 
         const theme = MAP_THEMES[this.activeMap];
@@ -202,102 +253,92 @@ class UltimateSnakeGame {
         document.getElementById('hud-bar').style.backgroundColor = theme.hud;
         document.getElementById('canvas-wrapper').style.backgroundColor = theme.border;
 
-        this.resizeViewport();
-        this.resizeBoundRef = () => this.resizeViewport();
-        window.addEventListener('resize', this.resizeBoundRef);
+        this.resizeRef = () => this.calibrateCanvasViewport();
+        window.addEventListener('resize', this.resizeRef);
 
-        // Reset state variables
         this.score = 0;
         this.gameSpeed = CONFIG.initialSpeed;
         this.currentDirection = { x: 1, y: 0 };
         this.nextDirection = { x: 1, y: 0 };
         this.isPaused = false;
 
-        const centerIndex = Math.floor(CONFIG.gridDimensions / 2);
+        const mid = Math.floor(CONFIG.gridDimensions / 2);
         this.snake = [
-            { x: centerIndex, y: centerIndex },
-            { x: centerIndex - 1, y: centerIndex },
-            { x: centerIndex - 2, y: centerIndex }
+            { x: mid, y: mid },
+            { x: mid - 1, y: mid },
+            { x: mid - 2, y: mid }
         ];
 
-        // Mirror data to visual coordinates array instantly on initialization
         this.visualSegments = this.snake.map(s => ({ x: s.x, y: s.y }));
-
         this.spawnApple();
         this.updateHUD();
 
         this.isRunning = true;
-        this.scheduleNextLogicTick();
-        
-        // Fire rendering pipeline loop tracking pass
+        this.audio.startMusicLoop(this.gameSpeed);
+        this.executeNextLogicTick();
         this.renderPipeline();
     }
 
-    scheduleNextLogicTick() {
+    executeNextLogicTick() {
         if (this.logicTimer) clearTimeout(this.logicTimer);
         if (!this.isRunning || this.isPaused) return;
 
         this.logicTimer = setTimeout(() => {
-            this.processLogicTick();
-            this.scheduleNextLogicTick();
+            this.stepForwardGameLogic();
+            this.executeNextLogicTick();
         }, this.gameSpeed);
     }
 
-    processLogicTick() {
+    stepForwardGameLogic() {
         this.currentDirection = this.nextDirection;
-        const headNode = {
+        const upcomingHead = {
             x: this.snake[0].x + this.currentDirection.x,
             y: this.snake[0].y + this.currentDirection.y
         };
 
-        // Out of boundary detection checks
-        if (headNode.x < 0 || headNode.x >= CONFIG.gridDimensions || headNode.y < 0 || headNode.y >= CONFIG.gridDimensions) {
-            this.gameOver(); return;
+        if (upcomingHead.x < 0 || upcomingHead.x >= CONFIG.gridDimensions || upcomingHead.y < 0 || upcomingHead.y >= CONFIG.gridDimensions) {
+            this.triggerGameOver(); return;
         }
-        // Core self collision validation tracking passes
-        if (this.snake.some(segment => segment.x === headNode.x && segment.y === headNode.y)) {
-            this.gameOver(); return;
+        if (this.snake.some(s => s.x === upcomingHead.x && s.y === upcomingHead.y)) {
+            this.triggerGameOver(); return;
         }
 
-        this.snake.unshift(headNode);
+        this.snake.unshift(upcomingHead);
 
-        // Apple validation coordinates drops hit tracking check
-        if (headNode.x === this.apple.x && headNode.y === this.apple.y) {
+        if (upcomingHead.x === this.apple.x && upcomingHead.y === this.apple.y) {
             this.score++;
             this.audio.playEat();
             this.gameSpeed = Math.max(CONFIG.speedMaxLimit, CONFIG.initialSpeed - (this.score * CONFIG.speedStep));
             this.spawnApple();
             this.updateHUD();
-            gsap.fromTo('#score-val', { scale: 1.3, color: '#b1f064' }, { scale: 1, color: '#ffffff', duration: 0.2 });
+            this.audio.startMusicLoop(this.gameSpeed);
+            gsap.fromTo('#score-val', { scale: 1.4, color: '#b1f064' }, { scale: 1, color: '#ffffff', duration: 0.2 });
         } else {
             this.snake.pop();
         }
 
-        // SMOOTH THE SEGMETS: Animate visual coordinates over to structural coordinates via GSAP smoothly
         for (let i = 0; i < this.snake.length; i++) {
             if (!this.visualSegments[i]) {
-                // If the snake grew, drop an item element into the trail array structure directly
-                const fallback = this.visualSegments[this.visualSegments.length - 1] || headNode;
-                this.visualSegments.push({ x: fallback.x, y: fallback.y });
+                const tailFallback = this.visualSegments[this.visualSegments.length - 1] || upcomingHead;
+                this.visualSegments.push({ x: tailFallback.x, y: tailFallback.y });
             }
-            // GSAP interpolates visual items perfectly toward structural positions over timeline frames
             gsap.to(this.visualSegments[i], {
                 x: this.snake[i].x,
                 y: this.snake[i].y,
-                duration: this.gameSpeed / 1000,
-                ease: 'none' // Absolute linear consistency prevents weird stretching behaviors
+                duration: this.gameSpeed / 1005, 
+                ease: 'none'
             });
         }
     }
 
     spawnApple() {
-        let accurateSpot = false;
-        while (!accurateSpot) {
+        let uniqueSpot = false;
+        while (!uniqueSpot) {
             this.apple = {
                 x: Math.floor(Math.random() * CONFIG.gridDimensions),
                 y: Math.floor(Math.random() * CONFIG.gridDimensions)
             };
-            accurateSpot = !this.snake.some(s => s.x === this.apple.x && s.y === this.apple.y);
+            uniqueSpot = !this.snake.some(s => s.x === this.apple.x && s.y === this.apple.y);
         }
     }
 
@@ -305,7 +346,7 @@ class UltimateSnakeGame {
         document.getElementById('score-val').innerText = this.score;
         if (this.score > this.highScore) {
             this.highScore = this.score;
-            localStorage.setItem('ULT_SNAKE_HIGHSCORE', this.highScore);
+            localStorage.setItem('V3_SNAKE_HIGHSCORE', this.highScore);
             document.getElementById('high-score-val').innerText = this.highScore;
         }
     }
@@ -314,77 +355,60 @@ class UltimateSnakeGame {
         if (!this.isRunning) return;
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        const map = MAP_THEMES[this.activeMap];
+        const theme = MAP_THEMES[this.activeMap];
         const skin = SKIN_THEMES[this.activeSkin];
 
-        // 1. DRAW CHECKERBOARD ARENA TILES
         for (let r = 0; r < CONFIG.gridDimensions; r++) {
             for (let c = 0; c < CONFIG.gridDimensions; c++) {
-                this.ctx.fillStyle = (r + c) % 2 === 0 ? map.darkGrass : map.lightGrass;
+                this.ctx.fillStyle = (r + c) % 2 === 0 ? theme.darkGrass : theme.lightGrass;
                 this.ctx.fillRect(c * this.tileSize, r * this.tileSize, this.tileSize + 0.2, this.tileSize + 0.2);
             }
         }
 
-        // 2. DRAW FRUIT TARGET
-        const apX = this.apple.x * this.tileSize + this.tileSize / 2;
-        const apY = this.apple.y * this.tileSize + this.tileSize / 2;
-        const apR = (this.tileSize / 2) - 1.5;
+        const targetX = this.apple.x * this.tileSize + this.tileSize / 2;
+        const targetY = this.apple.y * this.tileSize + this.tileSize / 2;
+        const targetR = (this.tileSize / 2) - 1.5;
 
         this.ctx.beginPath(); this.ctx.fillStyle = '#e53935';
-        this.ctx.arc(apX, apY, apR, 0, Math.PI * 2); this.ctx.fill();
-        // Leaf Accent structure attachment
+        this.ctx.arc(targetX, targetY, targetR, 0, Math.PI * 2); this.ctx.fill();
         this.ctx.beginPath(); this.ctx.fillStyle = '#7cb342';
-        this.ctx.ellipse(apX + 2, apY - apR, 2, 4, Math.PI / 4, 0, Math.PI * 2); this.ctx.fill();
+        this.ctx.ellipse(targetX + 2, targetY - targetR, 2, 4, Math.PI / 4, 0, Math.PI * 2); this.ctx.fill();
 
-        // 3. RENDER HIGHER INTENSITY SMOOTHED SNAKE SEGMENTS INTERPOLATIONS
-        // Step backward so body scales tuck under head elements properly
         for (let i = this.visualSegments.length - 1; i >= 0; i--) {
-            const seg = this.visualSegments[i];
-            if (!seg) continue;
+            const node = this.visualSegments[i];
+            if (!node) continue;
 
-            const cX = seg.x * this.tileSize + this.tileSize / 2;
-            const cY = seg.y * this.tileSize + this.tileSize / 2;
-            
-            // Anatomical width tapering curve down length of segments trail
-            const widthTaper = 1.0 - (i / this.visualSegments.length) * 0.35;
-            const radius = (this.tileSize / 2) * widthTaper;
+            const drawX = node.x * this.tileSize + this.tileSize / 2;
+            const drawY = node.y * this.tileSize + this.tileSize / 2;
+            const taperFactor = 1.0 - (i / this.visualSegments.length) * 0.35;
+            const computedRadius = (this.tileSize / 2) * taperFactor;
 
             if (i === 0) {
-                // HEAD TRANSFORMS INTEGRATION MATRIX HOOKS
                 this.ctx.save();
-                this.ctx.translate(cX, cY);
-                
+                this.ctx.translate(drawX, drawY);
                 let angle = Math.atan2(this.currentDirection.y, this.currentDirection.x);
                 this.ctx.rotate(angle);
 
                 this.ctx.fillStyle = skin.head;
-                this.ctx.beginPath(); this.ctx.arc(0, 0, radius + 1, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.arc(0, 0, computedRadius + 1, 0, Math.PI * 2); this.ctx.fill();
 
-                // DYNAMIC HEAD DIRECTION LOOK EYE BALLS TRACKERS
                 this.ctx.fillStyle = skin.eye;
-                const eyeSocketSize = radius * 0.35;
-                const eyePupilSize = eyeSocketSize * 0.5;
-                const displacementOffset = radius * 0.45;
+                const socketRadius = computedRadius * 0.35;
+                const pupilRadius = socketRadius * 0.5;
+                const offset = computedRadius * 0.45;
 
-                let eye1_Y = -displacementOffset;
-                let eye2_Y = displacementOffset;
-                let eye_X = displacementOffset * 0.4;
-
-                this.ctx.beginPath(); this.ctx.arc(eye_X, eye1_Y, eyeSocketSize, 0, Math.PI * 2); this.ctx.fill();
-                this.ctx.beginPath(); this.ctx.arc(eye_X, eye2_Y, eyeSocketSize, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.arc(offset * 0.4, -offset, socketRadius, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.arc(offset * 0.4, offset, socketRadius, 0, Math.PI * 2); this.ctx.fill();
 
                 this.ctx.fillStyle = '#000000';
-                this.ctx.beginPath(); this.ctx.arc(eye_X + 1, eye1_Y, eyePupilSize, 0, Math.PI * 2); this.ctx.fill();
-                this.ctx.beginPath(); this.ctx.arc(eye_X + 1, eye2_Y, eyePupilSize, 0, Math.PI * 2); this.ctx.fill();
-
+                this.ctx.beginPath(); this.ctx.arc(offset * 0.4 + 1, -offset, pupilRadius, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.arc(offset * 0.4 + 1, offset, pupilRadius, 0, Math.PI * 2); this.ctx.fill();
                 this.ctx.restore();
             } else {
-                // STANDARD SCALES NODES COMPONENT
                 this.ctx.fillStyle = skin.body;
-                this.ctx.beginPath(); this.ctx.arc(cX, cY, radius, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.arc(drawX, drawY, computedRadius, 0, Math.PI * 2); this.ctx.fill();
             }
         }
-
         requestAnimationFrame(() => this.renderPipeline());
     }
 
@@ -396,41 +420,44 @@ class UltimateSnakeGame {
         const overlay = document.getElementById('pause-overlay');
         if (this.isPaused) {
             clearTimeout(this.logicTimer);
+            this.audio.stopMusicLoop();
             overlay.classList.remove('hidden');
-            gsap.fromTo(overlay.querySelector('.overlay-box'), { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(1.4)' });
+            gsap.fromTo(overlay.querySelector('.overlay-box'), { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: 'back.out(1.2)' });
         } else {
             gsap.to(overlay.querySelector('.overlay-box'), { scale: 0.8, opacity: 0, duration: 0.15, onComplete: () => {
                 overlay.classList.add('hidden');
-                this.scheduleNextLogicTick();
+                this.audio.startMusicLoop(this.gameSpeed);
+                this.executeNextLogicTick();
             }});
         }
     }
 
-    gameOver() {
+    triggerGameOver() {
         this.isRunning = false;
         if (this.logicTimer) clearTimeout(this.logicTimer);
+        this.audio.stopMusicLoop();
         this.audio.playCrash();
 
         document.getElementById('final-score').innerText = this.score;
         const goOverlay = document.getElementById('gameover-overlay');
         goOverlay.classList.remove('hidden');
-        
-        gsap.fromTo(goOverlay.querySelector('.overlay-box'), { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.5)' });
+        gsap.fromTo(goOverlay.querySelector('.overlay-box'), { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.4)' });
     }
 
     exitToMenu() {
         this.audio.playUiClick();
         this.isRunning = false;
         if (this.logicTimer) clearTimeout(this.logicTimer);
-        window.removeEventListener('resize', this.resizeBoundRef);
+        this.audio.stopMusicLoop();
+        window.removeEventListener('resize', this.resizeRef);
 
         document.getElementById('gameover-overlay').classList.add('hidden');
         document.getElementById('pause-overlay').classList.add('hidden');
         
-        gsap.to('#game-screen', { opacity: 0, duration: 0.25, onComplete: () => {
+        gsap.to('#game-screen', { opacity: 0, duration: 0.2, onComplete: () => {
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.remove('hidden');
-            gsap.to('#menu-screen', { opacity: 1, duration: 0.25 });
+            gsap.to('#menu-screen', { opacity: 1, duration: 0.2 });
             this.runMenuOpenAnimations();
         }});
     }

@@ -4,6 +4,7 @@
     --action-orange: #ff5722;
     --action-hover: #e64a19;
     --menu-bg: #578a34;
+    --preloader-bg: #0d130a;
 }
 
 * {
@@ -19,32 +20,92 @@ body, html {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: #111111;
+    background-color: #0c0f0a;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-/* --- ADAPTIVE PORTRAIT SMARTPHONE LOOK --- */
+/* --- PREMIUM ADVANCED COIL SNAKE PRELOADER ENGINE --- */
+#premium-preloader {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle at center, #1b2e13 0%, var(--preloader-bg) 100%);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease-out;
+}
+
+.loader-center-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+}
+
+/* Biomechanical slithering sine wave loader loop layout */
+.slithering-snake-loader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+}
+
+.slithering-snake-loader .dot {
+    width: 16px; height: 16px;
+    background-color: #b1f064;
+    border-radius: 50%;
+    display: block;
+    animation: snakeSlitherWave 1.2s infinite ease-in-out;
+}
+
+.slithering-snake-loader .d1 { animation-delay: 0.1s; opacity: 0.4; transform: scale(0.7); }
+.slithering-snake-loader .d2 { animation-delay: 0.2s; opacity: 0.6; transform: scale(0.8); }
+.slithering-snake-loader .d3 { animation-delay: 0.3s; opacity: 0.8; transform: scale(0.9); }
+.slithering-snake-loader .d4 { animation-delay: 0.4s; opacity: 0.9; }
+.slithering-snake-loader .head-dot {
+    width: 22px; height: 22px;
+    background-color: #4674e9;
+    box-shadow: 0 0 15px rgba(70,116,233,0.6);
+    animation-delay: 0.5s;
+}
+
+@keyframes snakeSlitherWave {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-24px); }
+}
+
+.loader-text {
+    color: white; font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; line-height: 1.2;
+}
+.loader-text span {
+    display: block; color: rgba(255,255,255,0.4); font-size: 0.8rem;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 3px; margin-top: 6px;
+}
+
+/* --- APP CONTAINER FRAME --- */
 #app-container {
     position: relative;
     width: 100vw;
     height: 100vh;
-    max-width: 500px;
-    max-height: 850px;
+    max-width: 480px;
+    max-height: 920px;
     background-color: var(--menu-bg);
-    box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.7);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* Handle screens larger than the mobile aspect frame neatly */
-@media (min-width: 501px) and (min-height: 851px) {
+@media (min-width: 481px) and (min-height: 700px) {
     #app-container {
-        border-radius: 16px;
-        height: 90vh;
+        border-radius: 20px;
+        height: 95vh;
+        border: 4px solid rgba(255,255,255,0.05);
     }
 }
 
@@ -60,12 +121,12 @@ body, html {
 
 .hidden { display: none !important; opacity: 0; }
 
-/* --- MAIN MENU STYLING --- */
+/* --- MENU ZONE --- */
 #menu-screen {
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(135deg, #578a34 0%, #3b5e22 100%);
-    padding: 40px 20px;
+    background: linear-gradient(135deg, #578a34 0%, #314d1c 100%);
+    padding: 45px 24px;
 }
 
 .title {
@@ -73,76 +134,83 @@ body, html {
     font-weight: 800;
     color: var(--text-white);
     letter-spacing: -1px;
-    text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    text-shadow: 0 6px 15px rgba(0,0,0,0.3);
     text-align: center;
     line-height: 1.1;
 }
-.title span { color: #b1f064; display: block; font-size: 1.8rem; font-weight: 400; letter-spacing: 3px; margin-top: 4px; }
+.title span { color: #b1f064; display: block; font-size: 1.6rem; font-weight: 400; letter-spacing: 4px; margin-top: 6px; }
 
 .high-score-display {
-    background: rgba(0,0,0,0.2);
-    padding: 8px 24px;
+    background: rgba(0,0,0,0.25);
+    padding: 10px 28px;
     border-radius: 30px;
     color: white;
     font-weight: 600;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
 }
 
 .selection-container {
     width: 100%;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 20px;
-    border-radius: 16px;
-    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.07);
+    padding: 22px;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
     border: 1px solid rgba(255,255,255,0.1);
 }
 
 .selection-container h3 {
     color: white;
     font-size: 0.8rem;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     font-weight: 600;
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
-.selectors { gap: 8px; margin-bottom: 20px; }
+.selectors { gap: 8px; margin-bottom: 22px; }
 .selectors:last-child { margin-bottom: 0; }
 .flex-row { display: flex; }
 .flex-row .select-btn { flex: 1; }
 .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; }
 
 .select-btn {
-    background: rgba(0,0,0,0.2);
+    background: rgba(0,0,0,0.25);
     border: 2px solid transparent;
-    padding: 12px 6px;
+    padding: 14px 6px;
     color: white;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 0.85rem;
-    transition: all 0.2s ease;
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .select-btn.active {
     background: white;
     color: #4a752c;
     border-color: white;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
 }
 
-/* --- GAME HUD TOP BAR --- */
+/* --- PREMIUM HUD NAVIGATION TOP BAR --- */
 #game-screen { padding: 0; justify-content: flex-start; }
 
 #hud-bar {
     width: 100%;
-    height: 65px;
+    height: 68px;
     background-color: var(--hud-green);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px;
+    padding: 0 16px;
     z-index: 20;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.hud-left-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
 .hud-item {
@@ -150,84 +218,79 @@ body, html {
     align-items: center;
     color: white;
     font-weight: 600;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     gap: 8px;
 }
 
 .hud-apple-icon {
-    width: 24px;
-    height: 24px;
+    width: 25px;
+    height: 25px;
     background-color: #e53935;
     border-radius: 50%;
     position: relative;
 }
 .hud-apple-icon::before {
     content: ''; position: absolute; top: -3px; left: 11px;
-    width: 3px; height: 6px; background-color: #7cb342; border-radius: 1px;
+    width: 3.5px; height: 6px; background-color: #7cb342; border-radius: 1px;
 }
 
-.hud-btn {
-    background: transparent; border: none; color: white;
-    font-size: 1.2rem; cursor: pointer; padding: 8px;
+.hud-icon-btn {
+    background: rgba(255, 255, 255, 0.12); border: none; color: white;
+    font-size: 1.25rem; cursor: pointer; width: 40px; height: 40px;
+    border-radius: 50%; display: flex; justify-content: center;
+    align-items: center; transition: background 0.2s, transform 0.1s;
 }
+.hud-icon-btn:hover { background: rgba(255, 255, 255, 0.22); transform: scale(1.05); }
+.hud-icon-btn:active { transform: scale(0.95); }
 
-/* --- STABLE VIEWPORT CONTAINER FOR THE CANVAS --- */
+/* --- PLAYFIELD SCALER MODULES --- */
 #canvas-wrapper {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
-    background-color: #4a752c;
-    position: relative;
+    flex: 1; width: 100%; display: flex;
+    justify-content: center; align-items: center;
+    padding: 16px; background-color: #4a752c; position: relative;
 }
 
 #canvas-container {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100%; height: 100%; display: flex;
+    justify-content: center; align-items: center;
 }
 
 #gameCanvas {
-    background-color: #a2d149;
-    border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    display: block;
+    background-color: #a2d149; border-radius: 8px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35); display: block;
 }
 
 #mobile-swipe-indicator {
     position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
-    color: rgba(255,255,255,0.3); font-size: 0.75rem; font-weight: 600;
+    color: rgba(255,255,255,0.35); font-size: 0.75rem; font-weight: 600;
     text-transform: uppercase; letter-spacing: 1px; pointer-events: none; display: none;
 }
 @media (max-width: 1024px) { #mobile-swipe-indicator { display: block; } }
 
-/* --- GENERIC INTERACTION BUTTONS --- */
+/* --- REUSABLE BUTTON COMPONENT MODULES --- */
 .action-btn {
     width: 100%; background-color: var(--action-orange); color: white;
-    border: none; padding: 16px; font-size: 1.1rem; font-weight: 700;
-    border-radius: 12px; cursor: pointer; letter-spacing: 0.5px;
-    box-shadow: 0 4px 14px rgba(230,74,25,0.3); transition: all 0.2s ease;
+    border: none; padding: 18px; font-size: 1.15rem; font-weight: 700;
+    border-radius: 14px; cursor: pointer; letter-spacing: 0.5px;
+    box-shadow: 0 6px 18px rgba(230,74,25,0.35); transition: all 0.25s ease;
 }
-.action-btn:hover { background-color: var(--action-hover); }
+.action-btn:hover { background-color: var(--action-hover); transform: translateY(-1px); }
+.action-btn:active { transform: translateY(1px); }
 
 .secondary-btn { background-color: rgba(255,255,255,0.12); color: white; box-shadow: none; margin-top: 10px; }
-.secondary-btn:hover { background-color: rgba(255,255,255,0.2); }
+.secondary-btn:hover { background-color: rgba(255,255,255,0.18); }
 
-/* --- OVERLAY SCREENS MODALS --- */
+/* --- OVERLAYS --- */
 .overlay {
     position: absolute; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(5px);
+    background: rgba(5, 8, 4, 0.75); backdrop-filter: blur(6px);
     z-index: 100; display: flex; justify-content: center; align-items: center; padding: 20px;
 }
 .overlay-box {
     background: white; width: 100%; max-width: 320px;
-    padding: 30px; border-radius: 20px; text-align: center;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    padding: 36px 30px; border-radius: 24px; text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
 }
-.overlay-box h2 { font-size: 2rem; color: #222; margin-bottom: 10px; font-weight: 800; }
-.overlay-box p { color: #555; font-size: 1rem; margin-bottom: 20px; }
-.overlay-box .highlight { color: var(--action-orange); font-weight: 800; font-size: 1.5rem; }
+.overlay-box h2 { font-size: 2.1rem; color: #151515; margin-bottom: 10px; font-weight: 800; }
+.overlay-box p { color: #555; font-size: 1rem; margin-bottom: 24px; }
+.overlay-box .highlight { color: var(--action-orange); font-weight: 800; font-size: 1.6rem; }
